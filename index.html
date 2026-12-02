@@ -2,21 +2,33 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ilman Nafian — Fullstack Developer &amp; UI/UX Designer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Ilman Nafian — Fullstack Developer</title>
     <meta
       name="description"
-      content="Portofolio Ilman Nafian, Sarjana Informatika (IPK 3.67/4.00) &amp; Fullstack Web Developer dengan pengalaman end-to-end Laravel, React, Next.js, Flutter, dan Figma."
+      content="Portofolio Ilman Nafian, Fullstack Developer lulusan S1 Informatika UMM (IPK 3.67). Membangun sistem web dan mobile end-to-end dengan Laravel, React, Next.js, Express.js, PostgreSQL, dan Flutter."
     />
-    <meta name="theme-color" content="#111420" />
+    <meta name="theme-color" content="#f3f2ee" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('in-theme')
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark')
+            var tc = document.querySelector('meta[name="theme-color"]')
+            if (tc) tc.setAttribute('content', '#0e0e0d')
+          }
+        } catch (e) {}
+      })()
+    </script>
 
     <!-- Open Graph / Social Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ilman Nafian — Fullstack Developer &amp; UI/UX Designer" />
+    <meta property="og:title" content="Ilman Nafian — Fullstack Developer" />
     <meta
       property="og:description"
-      content="Fresh Graduate Informatika (IPK 3.67) dengan pengalaman end-to-end: UI/UX Figma, Laravel, React, Next.js, Flutter, UAT, hingga production deployment."
+      content="Fullstack Developer: Laravel, React, Next.js, Express.js, PostgreSQL, MySQL, dan Flutter — dari arsitektur database hingga production."
     />
     <meta property="og:image" content="/projects/yayasan-permata-batulicin.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>

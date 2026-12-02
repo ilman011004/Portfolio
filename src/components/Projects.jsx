@@ -1,132 +1,69 @@
-import { useEffect, useState } from 'react'
-import {
-  LuArrowUpRight,
-  LuCircleCheck,
-  LuExternalLink,
-  LuFileText,
-  LuLayers,
-  LuSmartphone,
-  LuX,
-} from 'react-icons/lu'
-import { FaGithub } from 'react-icons/fa6'
-import Section from './Section'
-import Reveal from './Reveal'
+import { useEffect, useRef, useState } from 'react'
+import { LuArrowUpRight, LuX } from 'react-icons/lu'
 import { projects, uiText } from '../data'
 
-function LaundryPreview({ lang }) {
-  return (
-    <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#eef2fa] via-[#f5f4f0] to-[#e9eef8] p-4 sm:p-5">
-      <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 font-mono text-[10px] font-semibold text-white">
-          <LuSmartphone size={11} aria-hidden="true" />
-          <span>FLUTTER + PRISMA</span>
-        </span>
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-cobalt">
-          Multi-Branch POS
-        </span>
-      </div>
-
-      {/* Stylized App UI Preview */}
-      <div className="my-2 grid grid-cols-[1.15fr_0.85fr] gap-2.5">
-        <div className="rounded-xl border border-line bg-white p-3 shadow-xs">
-          <p className="font-mono text-[9px] font-semibold uppercase tracking-wider text-muted">
-            {lang === 'id' ? 'Dashboard Pemilik' : 'Owner Dashboard'}
-          </p>
-          <p className="mt-0.5 font-display text-sm font-extrabold text-ink">
-            {lang === 'id' ? 'Pantau Multi-Cabang' : 'Multi-Branch Control'}
-          </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-            <div className="rounded-lg bg-cobalt-soft/80 p-2">
-              <span className="block font-mono text-[9px] text-cobalt">
-                {lang === 'id' ? 'Kasir & Nota' : 'Cashier POS'}
-              </span>
-              <span className="font-display text-xs font-bold text-ink">Role-Based</span>
-            </div>
-            <div className="rounded-lg bg-canvas p-2">
-              <span className="block font-mono text-[9px] text-muted">
-                {lang === 'id' ? 'Keuangan' : 'Cashflow'}
-              </span>
-              <span className="font-display text-xs font-bold text-ink">
-                {lang === 'id' ? 'Kas & Laporan' : 'P&L Reports'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between rounded-xl bg-ink p-3 text-white shadow-xs">
-          <span className="font-mono text-[9px] uppercase tracking-wider text-marigold">
-            {lang === 'id' ? 'Alur Pesanan' : 'Order Flow'}
-          </span>
-          <div className="space-y-1.5 py-1">
-            {[
-              lang === 'id' ? 'Catat Pesanan' : 'Order Intake',
-              lang === 'id' ? 'Cetak Nota' : 'Receipt Gen',
-              lang === 'id' ? 'Pengiriman' : 'Delivery Track',
-            ].map((step) => (
-              <div key={step} className="flex items-center gap-1.5 text-[10px] font-medium text-slate-200">
-                <span className="size-1.5 shrink-0 rounded-full bg-emerald" />
-                <span className="truncate">{step}</span>
-              </div>
-            ))}
-          </div>
-          <span className="font-mono text-[9px] text-slate-400">PostgreSQL API</span>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between text-[10px] font-medium text-muted">
-        <span>{lang === 'id' ? 'Pemilik · Banyak Kasir' : 'Owner · Multi-Cashier'}</span>
-        <span className="font-mono text-ink/70">REST API</span>
-      </div>
-    </div>
-  )
-}
-
-function ProjectVisual({ project, lang, featured = false, onOpen }) {
-  const [failed, setFailed] = useState(false)
-  const t = uiText[lang]
-  const hasImage = Boolean(project.image && !failed)
+function LaundryArchitectureVisual({ lang, compact = false }) {
+  const nodes = [
+    {
+      step: '01',
+      title: lang === 'id' ? 'Klien Mobile (Flutter)' : 'Mobile Client (Flutter)',
+      detail: lang === 'id' ? 'Pemilik & Kasir multi-cabang' : 'Owner & multi-branch Cashiers',
+    },
+    {
+      step: '02',
+      title: 'Express.js REST API',
+      detail: lang === 'id' ? 'Pesanan, nota, pengiriman & kas' : 'Orders, receipts, delivery & cashbook',
+    },
+    {
+      step: '03',
+      title: 'Prisma ORM + PostgreSQL',
+      detail: lang === 'id' ? 'Skema relasional & laporan keuangan' : 'Relational schema & P&L reports',
+    },
+  ]
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(project)}
-      aria-label={`${t.projectActions.caseStudy}: ${project.title}`}
-      className={`group/thumb relative block w-full cursor-pointer overflow-hidden bg-studio text-left focus-visible:outline-offset-0 ${
-        featured ? 'aspect-[16/11] rounded-2xl lg:aspect-auto lg:h-full lg:min-h-[21rem]' : 'aspect-[16/11] rounded-t-2xl'
+    <div
+      role="img"
+      aria-label={
+        lang === 'id'
+          ? 'Diagram arsitektur Laundry App: Flutter ke Express.js REST API ke Prisma ORM dan PostgreSQL'
+          : 'Laundry App architecture diagram: Flutter to Express.js REST API to Prisma ORM and PostgreSQL'
+      }
+      className={`flex h-full w-full flex-col justify-between bg-surface ${
+        compact ? 'p-4' : 'p-5 sm:p-7'
       }`}
     >
-      {hasImage ? (
-        <img
-          src={project.image}
-          alt={`Mockup proyek ${project.title}`}
-          loading={featured ? 'eager' : 'lazy'}
-          onError={() => setFailed(true)}
-          className="h-full w-full object-contain p-2 transition-transform duration-500 ease-out group-hover/thumb:scale-[1.035] sm:p-3"
-        />
-      ) : (
-        <LaundryPreview lang={lang} />
-      )}
-
-      {/* Subtle Floating Category / Live Pill */}
-      <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5">
-        {project.demo ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-xs">
-            <span className="size-1.5 rounded-full bg-emerald" />
-            <span>Live</span>
-          </span>
-        ) : (
-          <span className="rounded-full border border-ink/10 bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink backdrop-blur-xs">
-            {project.type === 'Aplikasi' ? 'Mobile App' : 'Web App'}
-          </span>
-        )}
+      <div className="flex items-center justify-between gap-3 border-b border-line pb-2 font-mono text-[11px] text-muted">
+        <span className="font-medium text-ink">Laundry App</span>
+        <span>{lang === 'id' ? 'Arsitektur' : 'Architecture'}</span>
       </div>
 
-      {/* Hover Inspect Chip */}
-      <span className="pointer-events-none absolute bottom-3 right-3 inline-flex translate-y-1 items-center gap-1.5 rounded-full bg-ink/90 px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-200 group-hover/thumb:translate-y-0 group-hover/thumb:opacity-100">
-        <LuFileText size={13} aria-hidden="true" />
-        <span>{t.projectActions.caseStudy}</span>
-      </span>
-    </button>
+      <ol className="my-1.5 divide-y divide-line">
+        {nodes.map((node) => (
+          <li
+            key={node.step}
+            className={`grid grid-cols-[1.75rem_1fr] items-baseline gap-2 ${
+              compact ? 'py-1.5' : 'py-2.5 sm:py-3'
+            }`}
+          >
+            <span className="font-mono text-[11px] text-accent-text num">{node.step}</span>
+            <div className="min-w-0">
+              <p className={`font-medium text-ink ${compact ? 'text-xs' : 'text-sm sm:text-[0.9375rem]'}`}>
+                {node.title}
+              </p>
+              <p className={`text-muted ${compact ? 'truncate text-[11px]' : 'mt-0.5 text-xs sm:text-sm'}`}>
+                {node.detail}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div className="flex items-center justify-between border-t border-line pt-2 font-mono text-[11px] text-muted">
+        <span>Multi-Branch POS</span>
+        <span>REST / SQL</span>
+      </div>
+    </div>
   )
 }
 
@@ -160,24 +97,20 @@ function ProjectModal({ project, lang, onClose }) {
       aria-modal="true"
       aria-labelledby="modal-project-title"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/75 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-dark/80 p-4 sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-line bg-sheet shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[10px] border border-line bg-paper"
       >
-        {/* Sticky Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-line bg-sheet px-5 py-4 sm:px-7">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5 sm:px-8">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold text-cobalt">
-                {project.tag[lang]}
-              </span>
-              <span className="font-mono text-xs text-muted">{project.year}</span>
-            </div>
+            <p className="font-mono text-xs text-muted num">
+              {project.index} · {project.year} · {project.tag[lang]}
+            </p>
             <h3
               id="modal-project-title"
-              className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl"
+              className="mt-1.5 font-display text-2xl font-medium tracking-[-0.03em] text-ink sm:text-3xl"
             >
               {project.title}
             </h3>
@@ -186,142 +119,98 @@ function ProjectModal({ project, lang, onClose }) {
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-canvas text-ink transition-colors hover:border-ink hover:bg-ink hover:text-sheet"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line-strong text-ink transition-colors hover:border-ink hover:bg-ink hover:text-ground"
           >
-            <LuX size={19} />
+            <LuX size={18} />
           </button>
         </div>
 
-        {/* Scrollable Content */}
-        <div className="overflow-y-auto px-5 py-6 sm:px-7">
-          {/* Mockup Stage */}
-          <div className="overflow-hidden rounded-2xl border border-line bg-studio">
+        <div className="overflow-y-auto px-6 py-6 sm:px-8">
+          <div className="overflow-hidden rounded-[6px] border border-line bg-surface">
             {project.image && !imgFailed ? (
               <img
                 src={project.image}
-                alt={`Mockup lengkap ${project.title}`}
+                alt={project.title}
                 onError={() => setImgFailed(true)}
-                className="mx-auto max-h-[24rem] w-full object-contain p-3 sm:p-4"
+                className="mx-auto aspect-[4/3.4] max-h-[26rem] w-full object-cover object-center mix-blend-multiply"
               />
             ) : (
-              <div className="h-64">
-                <LaundryPreview lang={lang} />
-              </div>
+              <LaundryArchitectureVisual lang={lang} />
             )}
           </div>
 
-          {/* Role & Client Metadata */}
-          <dl className="mt-6 grid gap-4 rounded-2xl border border-line bg-canvas/70 p-4 sm:grid-cols-2">
+          <dl className="mt-7 grid gap-4 border-y border-line py-4 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
-                {t.role}
-              </dt>
-              <dd className="mt-1 text-sm font-bold text-ink">{project.role[lang]}</dd>
+              <dt className="font-mono text-xs text-muted">{t.role}</dt>
+              <dd className="mt-1 text-[0.9375rem] font-medium text-ink">{project.role[lang]}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
-                {t.client}
-              </dt>
-              <dd className="mt-1 text-sm font-bold text-ink">{project.client}</dd>
+              <dt className="font-mono text-xs text-muted">{t.client}</dt>
+              <dd className="mt-1 text-[0.9375rem] font-medium text-ink">{project.client}</dd>
             </div>
           </dl>
 
-          {/* Challenge & Solution */}
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-sheet p-5">
-              <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">
-                {t.challenge}
-              </h4>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">
+          <div className="mt-7 grid gap-8 md:grid-cols-2">
+            <div>
+              <h4 className="font-mono text-xs font-medium text-accent-text">{t.challenge}</h4>
+              <p className="mt-2 text-[0.9375rem] leading-[1.68] text-ink-soft">
                 {project.challenge[lang]}
               </p>
             </div>
-            <div className="rounded-2xl border border-line bg-sheet p-5">
-              <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-cobalt">
-                {t.solution}
-              </h4>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">
+            <div>
+              <h4 className="font-mono text-xs font-medium text-accent-text">{t.solution}</h4>
+              <p className="mt-2 text-[0.9375rem] leading-[1.68] text-ink-soft">
                 {project.solution[lang]}
               </p>
             </div>
           </div>
 
-          {/* Key Features */}
-          <div className="mt-6">
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-ink">
-              {t.features}
-            </h4>
-            <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <div className="mt-8 border-t border-line pt-6">
+            <h4 className="font-mono text-xs font-medium text-ink">{t.features}</h4>
+            <ul className="mt-3 divide-y divide-line">
               {project.features[lang].map((feat) => (
-                <li
-                  key={feat}
-                  className="flex items-start gap-2.5 rounded-xl border border-line/80 bg-canvas/50 p-3 text-sm text-ink"
-                >
-                  <LuCircleCheck size={17} className="mt-0.5 shrink-0 text-cobalt" aria-hidden="true" />
-                  <span>{feat}</span>
+                <li key={feat} className="py-2.5 text-[0.9375rem] leading-relaxed text-ink-soft">
+                  {feat}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Impact Callout */}
-          <div className="mt-6 rounded-2xl bg-ink p-5 text-sheet">
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-marigold">
-              {t.impact}
-            </h4>
-            <p className="mt-2 text-sm leading-relaxed text-slate-200 sm:text-base">
+          <div className="mt-6 border-t border-line pt-6">
+            <h4 className="font-mono text-xs font-medium text-ink">{t.impact}</h4>
+            <p className="mt-2 text-[0.9375rem] leading-[1.68] text-ink">
               {project.impact[lang]}
             </p>
           </div>
 
-          {/* Tech Stack */}
-          <div className="mt-6">
-            <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted">
-              {t.stack}
-            </h4>
-            <ul className="mt-2.5 flex flex-wrap gap-2">
-              {project.stack.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-lg border border-line bg-canvas px-3 py-1 font-mono text-xs font-semibold text-ink"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
+          <div className="mt-6 border-t border-line pt-6">
+            <h4 className="font-mono text-xs text-muted">{t.stack}</h4>
+            <p className="mt-1.5 font-mono text-sm text-ink">
+              {project.stack.join(' · ')}
+            </p>
           </div>
         </div>
 
-        {/* Sticky Footer Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas/70 px-5 py-4 sm:px-7">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-ground px-6 py-4 sm:px-8">
+          <div className="flex flex-wrap items-center gap-3">
             {project.demo && (
-              <a
-                href={project.demo}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-cobalt px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-cobalt-deep"
-              >
+              <a href={project.demo} target="_blank" rel="noreferrer" className="pill-primary">
                 <span>{t.liveDemo}</span>
-                <LuExternalLink size={15} aria-hidden="true" />
+                <LuArrowUpRight size={15} aria-hidden="true" />
               </a>
             )}
             {project.repo && (
-              <a
-                href={project.repo}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/25 bg-sheet px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-sheet"
-              >
-                <FaGithub size={15} aria-hidden="true" />
+              <a href={project.repo} target="_blank" rel="noreferrer" className="pill-secondary">
                 <span>{t.github}</span>
+                <LuArrowUpRight size={15} aria-hidden="true" />
               </a>
             )}
           </div>
+
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors hover:text-ink"
+            className="min-h-[44px] cursor-pointer px-2 text-sm font-medium text-muted transition-colors hover:text-ink"
           >
             {t.close}
           </button>
@@ -333,7 +222,14 @@ function ProjectModal({ project, lang, onClose }) {
 
 export default function Projects({ lang }) {
   const [activeFilter, setActiveFilter] = useState('Semua')
+  const [hoveredProject, setHoveredProject] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
+
+  // Floating cursor-following preview state (smooth spring lerp via rAF)
+  const previewRef = useRef(null)
+  const targetPos = useRef({ x: 0, y: 0 })
+  const currentPos = useRef({ x: 0, y: 0, rot: 0 })
+  const hoveredRef = useRef(false)
 
   const t = uiText[lang]
   const sec = t.sections.projects
@@ -351,231 +247,233 @@ export default function Projects({ lang }) {
   ]
 
   const filtered = projects.filter((p) => activeFilter === 'Semua' || p.type === activeFilter)
-  const featured = filtered.find((p) => p.featured)
-  const rest = filtered.filter((p) => p !== featured)
+
+  useEffect(() => {
+    hoveredRef.current = Boolean(hoveredProject)
+  }, [hoveredProject])
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (reduced || !finePointer) return
+
+    let rafId = 0
+    const tick = () => {
+      const el = previewRef.current
+      if (el) {
+        const dx = targetPos.current.x - currentPos.current.x
+        const dy = targetPos.current.y - currentPos.current.y
+        currentPos.current.x += dx * 0.14
+        currentPos.current.y += dy * 0.14
+        const targetRot = Math.max(-5, Math.min(5, dx * 0.08))
+        currentPos.current.rot += (targetRot - currentPos.current.rot) * 0.14
+
+        el.style.transform = `translate3d(${currentPos.current.x}px, ${currentPos.current.y}px, 0) rotate(${currentPos.current.rot.toFixed(2)}deg) scale(${hoveredRef.current ? 1 : 0.92})`
+      }
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [])
+
+  const onIndexPointerMove = (e) => {
+    const cardW = 370
+    const cardH = 300
+    const margin = 24
+    const nextX = Math.min(window.innerWidth - cardW - margin, Math.max(margin, e.clientX + 28))
+    const nextY = Math.min(window.innerHeight - cardH - margin, Math.max(88, e.clientY - cardH * 0.5))
+    if (!hoveredRef.current) {
+      currentPos.current.x = nextX
+      currentPos.current.y = nextY
+    }
+    targetPos.current = { x: nextX, y: nextY }
+  }
 
   return (
-    <Section
-      id="proyek"
-      eyebrow={sec.eyebrow}
-      title={sec.title}
-      intro={sec.intro}
-      tone="sheet"
-      rightSlot={
-        <div
-          role="group"
-          aria-label="Filter proyek"
-          className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-canvas p-1.5"
-        >
-          {filterButtons.map((btn) => {
-            const isSelected = activeFilter === btn.key
-            return (
-              <button
-                key={btn.key}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setActiveFilter(btn.key)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
-                  isSelected
-                    ? 'bg-ink text-sheet shadow-xs'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                <span>{btn.label}</span>
-                <span
-                  className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] ${
-                    isSelected ? 'bg-white/15 text-marigold' : 'bg-sheet text-muted'
+    <section id="proyek" className="border-b border-line bg-ground py-20 sm:py-28">
+      <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+        {/* Header + Filter */}
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-mono text-xs text-muted">{sec.label}</p>
+            <h2 className="mt-2 font-display text-[clamp(2.25rem,4.8vw,4rem)] font-medium leading-[1.02] tracking-[-0.04em] text-ink">
+              {sec.title}
+            </h2>
+            <p className="mt-3 max-w-[56ch] text-base text-muted">
+              {lang === 'id'
+                ? 'Arahkan kursor untuk pratinjau visual, klik proyek untuk membuka studi kasus dan tautan live.'
+                : 'Hover any row for a live mockup preview, click to open the full case study and live links.'}
+            </p>
+          </div>
+
+          <div
+            role="group"
+            aria-label={lang === 'id' ? 'Filter proyek' : 'Filter projects'}
+            className="flex items-center gap-6 border-b border-line"
+          >
+            {filterButtons.map((btn) => {
+              const isSelected = activeFilter === btn.key
+              return (
+                <button
+                  key={btn.key}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setActiveFilter(btn.key)}
+                  className={`relative -mb-px min-h-[44px] cursor-pointer pb-2.5 text-[0.9375rem] font-medium transition-colors ${
+                    isSelected ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
-                  {counts[btn.key]}
-                </span>
-              </button>
-            )
-          })}
+                  <span>{btn.label}</span>
+                  <span className="ml-1.5 font-mono text-xs text-muted num">
+                    {String(counts[btn.key]).padStart(2, '0')}
+                  </span>
+                  {isSelected && (
+                    <span
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
-      }
-    >
-      {/* Featured Flagship Case Study */}
-      {featured && (
-        <Reveal>
-          <article className="dark-grid mb-8 grid overflow-hidden rounded-3xl border border-ink-soft bg-ink p-4 text-sheet shadow-[0_24px_64px_-32px_rgba(14,19,32,0.55)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:p-7">
-            <ProjectVisual
-              project={featured}
-              lang={lang}
-              featured
-              onOpen={setSelectedProject}
-            />
 
-            <div className="flex flex-col justify-center px-1 pt-6 lg:px-2 lg:py-2">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-marigold px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-                  {t.featuredLabel}
-                </span>
-                <span className="font-mono text-xs text-slate-300">
-                  {featured.client}
-                </span>
-              </div>
+        {/* Alternating Oversized Monumental Index + Floating Hover Preview */}
+        <ol
+          onPointerMove={onIndexPointerMove}
+          onPointerLeave={() => setHoveredProject(null)}
+          className="mt-12 divide-y divide-line border-y border-line"
+        >
+          {filtered.map((project, i) => {
+            const numLabel = String(i + 1).padStart(2, '0')
+            const isReversed = i % 2 === 1
+            const isHovered = hoveredProject?.id === project.id
 
-              <h3 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-[2.15rem] sm:leading-tight">
-                {featured.title}
-              </h3>
-
-              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-                {featured.description[lang]}
-              </p>
-
-              {/* Impact Strip */}
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-marigold">
-                  {t.projectActions.impact}
-                </p>
-                <p className="mt-1 text-sm text-slate-200">{featured.impact[lang]}</p>
-              </div>
-
-              {/* Stack */}
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {featured.stack.map((s) => (
-                  <li
-                    key={s}
-                    className="rounded-lg border border-white/15 bg-white/5 px-3 py-1 font-mono text-xs font-medium text-slate-100"
-                  >
-                    {s}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Actions */}
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                {featured.demo && (
-                  <a
-                    href={featured.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-marigold px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
-                  >
-                    <span>{t.projectActions.liveDemo}</span>
-                    <LuArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                )}
+            return (
+              <li
+                key={project.id}
+                data-active={isHovered ? 'true' : 'false'}
+                onMouseEnter={() => setHoveredProject(project)}
+                className="group"
+              >
                 <button
                   type="button"
-                  onClick={() => setSelectedProject(featured)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
+                  data-cursor={lang === 'id' ? 'Studi Kasus' : 'Case Study'}
+                  onClick={() => setSelectedProject(project)}
+                  onFocus={() => setHoveredProject(project)}
+                  onBlur={() => setHoveredProject(null)}
+                  className={`flex w-full cursor-pointer flex-col gap-5 py-8 text-left transition-colors duration-200 sm:py-11 lg:flex-row lg:items-center lg:justify-between lg:gap-10 ${
+                    isReversed ? 'lg:flex-row-reverse' : ''
+                  }`}
                 >
-                  <LuLayers size={15} aria-hidden="true" />
-                  <span>{t.projectActions.caseStudy}</span>
-                </button>
-                {featured.repo && (
-                  <a
-                    href={featured.repo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2 py-2 text-sm font-semibold text-slate-300 transition-colors hover:text-marigold"
-                  >
-                    <FaGithub size={16} aria-hidden="true" />
-                    <span>GitHub</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          </article>
-        </Reveal>
-      )}
-
-      {/* Grid of Remaining Projects */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {rest.map((project, idx) => (
-          <Reveal key={project.id} delay={idx * 55}>
-            <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-sheet transition-all duration-250 hover:-translate-y-1 hover:border-cobalt/35 hover:shadow-[0_20px_44px_-26px_rgba(14,19,32,0.22)]">
-              <ProjectVisual
-                project={project}
-                lang={lang}
-                onOpen={setSelectedProject}
-              />
-
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-mono text-[11px] font-semibold text-cobalt">
-                    {project.tag[lang]}
+                  {/* Oversized Outlined Numeral */}
+                  <span className="hollow-num shrink-0 font-display text-[clamp(3.3rem,7.4vw,6.4rem)] font-medium leading-[0.85] tracking-[-0.04em] num">
+                    {numLabel}
                   </span>
-                  <span className="shrink-0 font-mono text-xs text-muted">
-                    {project.year}
-                  </span>
-                </div>
 
-                <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-ink">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="text-left transition-colors hover:text-cobalt"
+                  {/* Giant Project Title + Stack & Status */}
+                  <div
+                    className={`min-w-0 flex-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isReversed
+                        ? 'lg:text-left lg:group-hover:translate-x-2.5'
+                        : 'lg:text-right lg:group-hover:-translate-x-2.5'
+                    }`}
                   >
-                    {project.title}
-                  </button>
-                </h3>
+                    <h3 className="font-display text-[clamp(1.75rem,4.2vw,3.55rem)] font-medium uppercase leading-[1.02] tracking-[-0.035em] text-ink transition-colors group-hover:text-accent">
+                      {project.title}
+                    </h3>
 
-                <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
-                  {project.description[lang]}
-                </p>
-
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {project.stack.map((s) => (
-                    <li
-                      key={s}
-                      className="rounded-md bg-canvas px-2.5 py-0.5 font-mono text-[11px] font-medium text-ink/85"
+                    <div
+                      className={`mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-xs text-muted ${
+                        isReversed ? 'lg:justify-start' : 'lg:justify-end'
+                      }`}
                     >
-                      {s}
-                    </li>
-                  ))}
-                </ul>
+                      {project.demo && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-0.5 font-medium text-accent-text">
+                          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                          <span>Live</span>
+                        </span>
+                      )}
+                      <span className="text-ink-soft">{project.tag[lang]}</span>
+                      <span className="hidden text-line-strong sm:inline" aria-hidden="true">
+                        /
+                      </span>
+                      <span className="hidden sm:inline">{project.stack.slice(0, 4).join(' · ')}</span>
+                      <span className="text-line-strong" aria-hidden="true">
+                        /
+                      </span>
+                      <span className="num">{project.year}</span>
+                      <LuArrowUpRight
+                        size={15}
+                        className="text-ink transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
 
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProject(project)}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-cobalt transition-colors hover:text-cobalt-deep"
-                  >
-                    <span>{t.projectActions.caseStudy}</span>
-                    <LuArrowUpRight size={15} aria-hidden="true" />
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    {project.demo && (
-                      <a
-                        href={project.demo}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${t.projectActions.liveDemo}: ${project.title}`}
-                        className="grid size-8 place-items-center rounded-lg border border-line text-ink transition-colors hover:border-cobalt hover:bg-cobalt hover:text-white"
-                      >
-                        <LuExternalLink size={14} />
-                      </a>
-                    )}
-                    {project.repo && (
-                      <a
-                        href={project.repo}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`GitHub ${project.title}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-sheet"
-                      >
-                        <FaGithub size={13} aria-hidden="true" />
-                        <span>GitHub</span>
-                      </a>
+                  {/* Mobile / Tablet Inline Visual Preview */}
+                  <div className="mt-2 block aspect-[4/3.2] w-full overflow-hidden rounded-[6px] border border-line bg-surface lg:hidden">
+                    {project.image ? (
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center mix-blend-multiply"
+                      />
+                    ) : (
+                      <LaundryArchitectureVisual lang={lang} />
                     )}
                   </div>
-                </div>
-              </div>
-            </article>
-          </Reveal>
-        ))}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
       </div>
 
-      {/* Interactive Case Study Modal */}
+      {/* Desktop Spring-Interpolated Floating Cursor Preview */}
+      <div
+        ref={previewRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed left-0 top-0 z-40 hidden w-[370px] overflow-hidden rounded-[8px] border border-line bg-paper shadow-[0_28px_70px_-24px_rgba(14,14,13,0.38)] transition-opacity duration-200 lg:block ${
+          hoveredProject ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {hoveredProject && (
+          <div>
+            <div className="aspect-[4/3.1] w-full overflow-hidden bg-surface">
+              {hoveredProject.image ? (
+                <img
+                  src={hoveredProject.image}
+                  alt=""
+                  className="h-full w-full object-cover object-center mix-blend-multiply"
+                />
+              ) : (
+                <LaundryArchitectureVisual lang={lang} compact />
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t border-line bg-paper px-3.5 py-2.5 font-mono text-[11px]">
+              <span className="truncate font-medium text-ink">{hoveredProject.title}</span>
+              <span className="shrink-0 text-accent-text">
+                {hoveredProject.demo
+                  ? hoveredProject.demo.replace(/^https?:\/\//, '').replace(/\/$/, '')
+                  : lang === 'id'
+                    ? 'Buka studi kasus ↗'
+                    : 'Case study ↗'}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Full Case Study Modal */}
       <ProjectModal
         project={selectedProject}
         lang={lang}
         onClose={() => setSelectedProject(null)}
       />
-    </Section>
+    </section>
   )
 }

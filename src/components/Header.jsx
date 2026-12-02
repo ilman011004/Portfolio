@@ -1,21 +1,25 @@
-import { useEffect, useState } from 'react'
-import { LuDownload, LuMenu, LuX } from 'react-icons/lu'
+import { useEffect, useRef, useState } from 'react'
+import { LuArrowUpRight, LuDownload, LuMoon, LuSun } from 'react-icons/lu'
 import { profile, uiText } from '../data'
 
-export default function Header({ lang, setLang }) {
-  const [open, setOpen] = useState(false)
+const DARK_SECTION_IDS = ['#tentang', '#kontak']
+
+export default function Header({ lang, setLang, theme, onToggleTheme }) {
+  const [dockOpen, setDockOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState('')
-  const [progress, setProgress] = useState(0)
-  const [scrolled, setScrolled] = useState(false)
+  const [onDarkSection, setOnDarkSection] = useState(false)
+
+  const dockRef = useRef(null)
   const t = uiText[lang]
+  const isDarkTheme = theme === 'dark'
 
+  // Track active section and whether the floating dock sits over a dark section
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
-      setScrolled(y > 12)
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(docHeight > 0 ? Math.min(100, (y / docHeight) * 100) : 0)
+    let raf = 0
 
+    const syncScroll = () => {
+      raf = 0
       const sections = t.nav
         .map((item) => document.querySelector(item.href))
         .filter(Boolean)
@@ -23,165 +27,305 @@ export default function Header({ lang, setLang }) {
       let current = ''
       for (const sec of sections) {
         const rect = sec.getBoundingClientRect()
-        if (rect.top <= 140) {
+        if (rect.top <= 180) {
           current = `#${sec.id}`
         }
       }
       setActiveId(current)
+
+      let darkHit = false
+      for (const id of DARK_SECTION_IDS) {
+        const el = document.querySelector(id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= 72 && rect.bottom > 24) {
+          darkHit = true
+          break
+        }
+      }
+      setOnDarkSection(darkHit)
     }
 
-    onScroll()
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(syncScroll)
+    }
+
+    syncScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [t.nav])
 
+  // Close stretched desktop dock when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!dockOpen && !mobileMenuOpen) return
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setDockOpen(false)
+        setMobileMenuOpen(false)
+      }
+    }
+
+    const onPointerDown = (e) => {
+      if (dockOpen && dockRef.current && !dockRef.current.contains(e.target)) {
+        setDockOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [dockOpen, mobileMenuOpen])
+
+  // Lock body scroll when mobile full-screen sheet is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileMenuOpen])
+
+  const handleMenuToggle = () => {
+    const isDesktop = window.matchMedia('(min-width: 960px)').matches
+    if (isDesktop) {
+      setMobileMenuOpen(false)
+      setDockOpen((prev) => !prev)
+    } else {
+      setDockOpen(false)
+      setMobileMenuOpen((prev) => !prev)
+    }
+  }
+
+  const isAnyOpen = dockOpen || mobileMenuOpen
+  const dockSurfaceDark = isDarkTheme || onDarkSection || mobileMenuOpen
+
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? 'border-b border-line/90 bg-sheet/90 shadow-[0_4px_24px_-12px_rgba(14,19,32,0.12)] backdrop-blur-md'
-          : 'border-b border-line/70 bg-canvas/85 backdrop-blur-md'
-      }`}
-    >
+    <>
+      <a href="#top" className="skip-link">
+        {t.skipToContent}
+      </a>
+
+      {/* Vandana-Inspired Floating Frosted-Glass Stretching Menu Dock */}
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-6"
-        aria-label="Navigasi utama"
+        ref={dockRef}
+        aria-label={lang === 'id' ? 'Navigasi utama' : 'Primary navigation'}
+        data-open={isAnyOpen ? 'true' : 'false'}
+        data-surface={dockSurfaceDark ? 'dark' : 'light'}
+        data-cursor-theme={dockSurfaceDark ? 'dark' : undefined}
+        className="vr-dock"
       >
-        {/* Brand Monogram */}
-        <a href="#" className="group flex items-center gap-2.5">
-          <span className="relative grid size-9 place-items-center rounded-xl bg-ink font-display text-sm font-extrabold tracking-tight text-sheet transition-transform duration-200 group-hover:scale-105">
-            {profile.initials}
-            <span
-              className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-canvas bg-marigold"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-[1.05rem] font-extrabold tracking-tight text-ink">
-              {profile.name}
-            </span>
-            <span className="hidden font-mono text-[11px] font-medium text-muted sm:block">
-              Fullstack &amp; UI/UX
-            </span>
-          </span>
-        </a>
-
-        {/* Desktop Links */}
-        <ul className="hidden items-center gap-1 lg:flex">
-          {t.nav.map((item) => {
-            const isActive = activeId === item.href
-            return (
-              <li key={item.href}>
+        {/* Expanding Horizontal Links Drawer (Desktop >= 960px) */}
+        <div className="vr-dock-links" aria-hidden={!dockOpen}>
+          <div>
+            {t.nav.map((item, idx) => {
+              const isActive = activeId === item.href
+              return (
                 <a
+                  key={item.href}
                   href={item.href}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
-                    isActive
-                      ? 'bg-ink text-sheet'
-                      : 'text-muted hover:bg-ink/5 hover:text-ink'
-                  }`}
+                  tabIndex={dockOpen ? 0 : -1}
+                  style={{ '--i': idx }}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setDockOpen(false)}
+                  className={`vr-dock-link ${isActive ? 'text-accent' : ''}`}
                 >
-                  {item.label}
+                  {isActive && (
+                    <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  )}
+                  <span className="vr-roll">
+                    <span>{item.label}</span>
+                    <span aria-hidden="true">{item.label}</span>
+                  </span>
                 </a>
-              </li>
-            )
-          })}
-        </ul>
-
-        {/* Right Controls */}
-        <div className="flex items-center gap-2.5">
-          {/* Language Toggle */}
-          <div
-            role="group"
-            aria-label="Pilih bahasa"
-            className="inline-flex items-center rounded-full border border-line bg-sheet p-0.5 text-xs font-semibold shadow-2xs"
-          >
-            {['id', 'en'].map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setLang(code)}
-                aria-pressed={lang === code}
-                className={`rounded-full px-2.5 py-1 font-mono uppercase transition-colors ${
-                  lang === code
-                    ? 'bg-cobalt text-white'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {code}
-              </button>
-            ))}
+              )
+            })}
           </div>
+        </div>
 
-          {/* Direct CV CTA (Desktop) */}
-          {profile.cv && (
-            <a
-              href={profile.cv}
-              download
-              className="hidden items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-sheet transition-all hover:bg-cobalt sm:inline-flex"
-            >
-              <LuDownload size={15} aria-hidden="true" />
-              <span>{t.downloadCv}</span>
-            </a>
-          )}
-
-          {/* Mobile Menu Button */}
+        {/* Always-Reachable Controls: Language + Light/Dark Theme Spill + Menu Trigger */}
+        <div className="flex items-center gap-1">
+          {/* Compact Language Switch */}
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-xl border border-line bg-sheet text-ink transition-colors hover:border-ink lg:hidden"
-            aria-expanded={open}
-            aria-controls="menu-mobile"
-            aria-label={open ? 'Tutup menu' : 'Buka menu'}
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
+            aria-label={
+              lang === 'id' ? 'Ganti bahasa ke English' : 'Switch language to Indonesian'
+            }
+            title={lang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+            className="inline-flex min-h-[34px] min-w-[34px] cursor-pointer items-center justify-center rounded-full px-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] opacity-80 transition-opacity hover:opacity-100"
           >
-            {open ? <LuX size={20} /> : <LuMenu size={20} />}
+            {lang === 'id' ? 'ID' : 'EN'}
+          </button>
+
+          {/* Dark / Light Mode Toggle (Triggers Circular View-Transition Spill) */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isDarkTheme}
+            onClick={(e) => onToggleTheme(e.currentTarget)}
+            aria-label={
+              isDarkTheme
+                ? lang === 'id'
+                  ? 'Aktifkan mode terang'
+                  : 'Switch to light mode'
+                : lang === 'id'
+                  ? 'Aktifkan mode gelap'
+                  : 'Switch to dark mode'
+            }
+            title={
+              isDarkTheme
+                ? lang === 'id'
+                  ? 'Mode terang'
+                  : 'Light mode'
+                : lang === 'id'
+                  ? 'Mode gelap'
+                  : 'Dark mode'
+            }
+            className={`inline-flex size-[34px] cursor-pointer items-center justify-center rounded-full border transition-all duration-300 ${
+              dockSurfaceDark
+                ? 'border-white/15 bg-white/[0.07] hover:border-accent hover:text-accent'
+                : 'border-ink/15 bg-black/[0.04] hover:border-accent hover:text-accent'
+            }`}
+          >
+            {isDarkTheme ? (
+              <LuSun size={15} aria-hidden="true" />
+            ) : (
+              <LuMoon size={15} aria-hidden="true" />
+            )}
+          </button>
+
+          <span className="mx-1 h-4 w-[1px] bg-current opacity-15" aria-hidden="true" />
+
+          {/* Vandana Rolling Menu / Close Trigger */}
+          <button
+            type="button"
+            onClick={handleMenuToggle}
+            aria-expanded={isAnyOpen}
+            aria-controls="fullscreen-menu"
+            aria-label={
+              isAnyOpen
+                ? lang === 'id'
+                  ? 'Tutup menu navigasi'
+                  : 'Close navigation menu'
+                : lang === 'id'
+                  ? 'Buka menu navigasi'
+                  : 'Open navigation menu'
+            }
+            className="vr-dock-btn"
+          >
+            <span className="vr-dock-say">
+              <span className="vr-menu">{t.menuOpen}</span>
+              <span className="vr-close" aria-hidden="true">
+                {t.menuClose}
+              </span>
+            </span>
+            <span className="vr-dock-ic" aria-hidden="true">
+              <i />
+              <i />
+            </span>
           </button>
         </div>
       </nav>
 
-      {/* Scroll Progress Bar */}
-      <div className="h-[2px] w-full bg-transparent" aria-hidden="true">
+      {/* Mobile Full-Screen Editorial Overlay Sheet (< 960px) */}
+      {mobileMenuOpen && (
         <div
-          className="h-full bg-cobalt transition-[width] duration-75"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      {/* Mobile Drawer */}
-      {open && (
-        <div
-          id="menu-mobile"
-          className="border-t border-line bg-sheet px-5 py-4 shadow-lg lg:hidden"
+          id="fullscreen-menu"
+          role="dialog"
+          aria-modal="true"
+          data-cursor-theme="dark"
+          aria-label={lang === 'id' ? 'Menu navigasi penuh' : 'Full navigation menu'}
+          className="fixed inset-0 z-50 overflow-y-auto bg-dark text-on-dark"
         >
-          <ul className="space-y-1">
-            {t.nav.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={`block rounded-xl px-3.5 py-2.5 text-base font-semibold transition-colors ${
-                    activeId === item.href
-                      ? 'bg-cobalt-soft text-cobalt'
-                      : 'text-ink hover:bg-canvas'
-                  }`}
-                >
-                  {item.label}
+          <div className="stage-swap mx-auto flex min-h-full max-w-[1360px] flex-col justify-between px-5 pb-10 pt-24 sm:px-8">
+            <ul className="divide-y divide-dark-line border-y border-dark-line">
+              {t.nav.map((item) => {
+                const isActive = activeId === item.href
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className="group flex items-baseline justify-between gap-6 py-4 transition-colors sm:py-5"
+                    >
+                      <div className="flex items-baseline gap-5">
+                        <span
+                          className={`font-mono text-xs num ${
+                            isActive ? 'text-accent' : 'text-dark-muted group-hover:text-accent'
+                          }`}
+                        >
+                          {item.num}
+                        </span>
+                        <span
+                          className={`font-display text-[clamp(2rem,8vw,3.5rem)] font-medium leading-none tracking-[-0.035em] transition-all duration-300 group-hover:translate-x-2 group-hover:font-serif group-hover:italic group-hover:text-accent ${
+                            isActive ? 'font-serif italic text-accent' : 'text-on-dark'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                      <LuArrowUpRight
+                        size={22}
+                        className={isActive ? 'text-accent' : 'text-dark-muted group-hover:text-accent'}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-6 pt-4 text-sm text-dark-muted">
+              <div className="flex flex-wrap items-center gap-5">
+                <a href={`mailto:${profile.email}`} className="u-link text-on-dark hover:text-accent">
+                  {profile.email}
                 </a>
-              </li>
-            ))}
-          </ul>
-          {profile.cv && (
-            <a
-              href={profile.cv}
-              download
-              onClick={() => setOpen(false)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-sm font-semibold text-sheet transition-colors hover:bg-cobalt"
-            >
-              <LuDownload size={16} aria-hidden="true" />
-              <span>{t.downloadCv} (PDF)</span>
-            </a>
-          )}
+                <a
+                  href={profile.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="u-link text-on-dark hover:text-accent"
+                >
+                  <span>GitHub</span>
+                  <LuArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a
+                  href={profile.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="u-link text-on-dark hover:text-accent"
+                >
+                  <span>LinkedIn</span>
+                  <LuArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+
+              {profile.cv && (
+                <a
+                  href={profile.cv}
+                  download
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="pill-dark-primary"
+                >
+                  <LuDownload size={15} aria-hidden="true" />
+                  <span>{t.downloadCv} (PDF)</span>
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </header>
+    </>
   )
 }

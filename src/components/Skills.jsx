@@ -1,9 +1,8 @@
-import { useId } from 'react'
+import { useState } from 'react'
 import {
   SiBootstrap,
   SiDart,
   SiExpress,
-  SiFigma,
   SiFirebase,
   SiFlutter,
   SiGit,
@@ -19,156 +18,209 @@ import {
   SiTailwindcss,
   SiVite,
 } from 'react-icons/si'
-import { LuLayers, LuPalette, LuServer, LuSmartphone } from 'react-icons/lu'
-import Section from './Section'
-import Reveal from './Reveal'
-import { skillCategories, uiText } from '../data'
-
-function CanvaIcon({ size = 18 }) {
-  const gradId = useId()
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#00C4CC" />
-          <stop offset="1" stopColor="#7D2AE8" />
-        </linearGradient>
-      </defs>
-      <circle cx="12" cy="12" r="12" fill={`url(#${gradId})`} />
-      <text
-        x="12"
-        y="16.8"
-        textAnchor="middle"
-        fontSize="13.5"
-        fontWeight="700"
-        fontFamily="Georgia, serif"
-        fontStyle="italic"
-        fill="#fff"
-      >
-        C
-      </text>
-    </svg>
-  )
-}
-
-function GetXIcon({ size = 18 }) {
-  return (
-    <span
-      style={{ width: size, height: size }}
-      className="grid place-items-center rounded bg-[#7C3AED] font-mono text-[10px] font-bold text-white"
-      aria-hidden="true"
-    >
-      G
-    </span>
-  )
-}
+import { capabilities, uiText } from '../data'
 
 const techIcons = {
   Laravel: { Icon: SiLaravel, color: '#FF2D20' },
-  PHP: { Icon: SiPhp, color: '#777BB4' },
+  PHP: { Icon: SiPhp, color: '#4F5B93' },
   React: { Icon: SiReact, color: '#087EA4' },
-  'Next.js': { Icon: SiNextdotjs, color: '#0e1320' },
-  'Express.js': { Icon: SiExpress, color: '#0e1320' },
-  JavaScript: { Icon: SiJavascript, color: '#D4A500' },
+  'Next.js': { Icon: SiNextdotjs, color: 'currentColor' },
+  'Express.js': { Icon: SiExpress, color: 'currentColor' },
+  JavaScript: { Icon: SiJavascript, color: '#C59600' },
   Bootstrap: { Icon: SiBootstrap, color: '#7952B3' },
-  'Tailwind CSS': { Icon: SiTailwindcss, color: '#06B6D4' },
+  'Tailwind CSS': { Icon: SiTailwindcss, color: '#0284C7' },
   Vite: { Icon: SiVite, color: '#646CFF' },
-  Prisma: { Icon: SiPrisma, color: '#2D3748' },
+  Prisma: { Icon: SiPrisma, color: 'currentColor' },
   MySQL: { Icon: SiMysql, color: '#00758F' },
   PostgreSQL: { Icon: SiPostgresql, color: '#336791' },
   Firebase: { Icon: SiFirebase, color: '#DD2C00' },
   Flutter: { Icon: SiFlutter, color: '#02569B' },
   Dart: { Icon: SiDart, color: '#0175C2' },
-  GetX: { Icon: GetXIcon },
-  Figma: { Icon: SiFigma, color: '#F24E1E' },
-  Canva: { Icon: CanvaIcon },
   Git: { Icon: SiGit, color: '#F05032' },
-  GitHub: { Icon: SiGithub, color: '#0e1320' },
+  GitHub: { Icon: SiGithub, color: 'currentColor' },
 }
 
-const categoryIcons = {
-  layers: LuLayers,
-  server: LuServer,
-  smartphone: LuSmartphone,
-  palette: LuPalette,
-}
-
-function MarqueeTrack({ items, hidden }) {
-  return (
-    <ul className="flex shrink-0 items-center gap-3 pr-3" aria-hidden={hidden || undefined}>
-      {items.map((name) => {
-        const entry = techIcons[name]
-        return (
-          <li
-            key={name}
-            className="flex items-center gap-2.5 rounded-full border border-line bg-sheet px-4 py-2 text-sm font-semibold text-ink shadow-2xs"
-          >
-            {entry && <entry.Icon size={17} color={entry.color} aria-hidden="true" />}
-            <span className="whitespace-nowrap">{name}</span>
-          </li>
-        )
-      })}
-    </ul>
-  )
+const capabilityStacks = {
+  '01': ['Laravel', 'PHP', 'Express.js', 'Prisma', 'PostgreSQL', 'MySQL', 'Firebase'],
+  '02': ['React', 'Next.js', 'JavaScript', 'Tailwind CSS', 'Bootstrap', 'Vite'],
+  '03': ['Flutter', 'Dart', 'GetX', 'Git', 'GitHub'],
 }
 
 export default function Skills({ lang }) {
+  const [activeIdx, setActiveIdx] = useState(0)
   const sec = uiText[lang].sections.skills
-  const allItems = skillCategories.flatMap((c) => c.items)
 
   return (
-    <Section id="keahlian" eyebrow={sec.eyebrow} title={sec.title} intro={sec.intro}>
-      {/* Scannable 4-Category Bento Grid */}
-      <div className="grid gap-5 md:grid-cols-2">
-        {skillCategories.map((cat, idx) => {
-          const CatIcon = categoryIcons[cat.icon]
-          return (
-            <Reveal key={cat.id} delay={idx * 65}>
-              <div className="h-full rounded-2xl border border-line bg-sheet p-6 transition-all duration-200 hover:border-cobalt/35 hover:shadow-[0_16px_36px_-24px_rgba(14,19,32,0.18)]">
-                <div className="flex items-start justify-between gap-3">
+    <section id="keahlian" className="border-b border-line bg-surface py-24 sm:py-32">
+      <div className="mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-12">
+        {/* Quiet Editorial Header */}
+        <div className="flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-xs text-muted">{sec.label}</p>
+            <h2 className="mt-2 font-display text-[clamp(2rem,4vw,3.35rem)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">
+              {sec.title}
+            </h2>
+          </div>
+          <p className="font-mono text-xs text-muted">
+            {lang === 'id'
+              ? 'Arahkan kursor atau klik kolom untuk membuka detail'
+              : 'Hover or select a column to expand details'}
+          </p>
+        </div>
+
+        {/* Desktop: Patrick-Tischendorf-style Horizontal Expanding 3-Column Accordion */}
+        <div className="mt-10 hidden min-h-[410px] md:flex">
+          {capabilities.map((cap, idx) => {
+            const isOpen = activeIdx === idx
+            const stackItems = capabilityStacks[cap.num] || []
+
+            return (
+              <div
+                key={cap.num}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isOpen}
+                data-cursor={!isOpen ? (lang === 'id' ? 'Buka' : 'Expand') : undefined}
+                onMouseEnter={() => setActiveIdx(idx)}
+                onClick={() => setActiveIdx(idx)}
+                onFocus={() => setActiveIdx(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setActiveIdx(idx)
+                  }
+                }}
+                style={{ flexGrow: isOpen ? 2.25 : 1 }}
+                className={`group relative flex basis-0 cursor-pointer flex-col justify-between overflow-hidden py-8 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-offset-[-4px] ${
+                  idx > 0 ? 'border-l border-line pl-8 lg:pl-11' : 'pr-6'
+                } ${idx < capabilities.length - 1 ? 'pr-8 lg:pr-11' : ''}`}
+              >
+                {/* Top Index Row + Subtle Active Dot */}
+                <div className="flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-cobalt-soft text-cobalt">
-                      {CatIcon && <CatIcon size={19} aria-hidden="true" />}
+                    <span
+                      className={`size-2 rounded-full transition-all duration-300 ${
+                        isOpen ? 'scale-100 bg-accent' : 'scale-75 bg-line-strong/70 group-hover:bg-ink/40'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`font-mono text-sm transition-colors duration-300 num ${
+                        isOpen ? 'font-medium text-ink' : 'text-muted group-hover:text-ink'
+                      }`}
+                    >
+                      {cap.num}
                     </span>
-                    <div>
-                      <h3 className="font-display text-lg font-bold text-ink">
-                        {cat.title[lang]}
-                      </h3>
-                      <p className="text-xs text-muted">{cat.subtitle[lang]}</p>
-                    </div>
                   </div>
-                  <span className="rounded-full bg-canvas px-2.5 py-0.5 font-mono text-xs font-semibold text-muted">
-                    {cat.items.length}
-                  </span>
                 </div>
 
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {cat.items.map((name) => {
-                    const entry = techIcons[name]
-                    return (
-                      <li
-                        key={name}
-                        className="inline-flex items-center gap-2 rounded-xl border border-line/90 bg-canvas/70 px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-cobalt/40 hover:bg-sheet"
-                      >
-                        {entry && <entry.Icon size={17} color={entry.color} aria-hidden="true" />}
-                        <span>{name}</span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            </Reveal>
-          )
-        })}
-      </div>
+                {/* Middle: Large Minimal Title + Animated Expanding Description */}
+                <div className="mt-16 flex-1">
+                  <h3
+                    className={`font-display text-[clamp(1.7rem,2.45vw,2.45rem)] font-normal leading-[1.12] tracking-[-0.03em] transition-colors duration-300 ${
+                      isOpen ? 'text-ink' : 'text-ink/75 group-hover:text-ink'
+                    }`}
+                  >
+                    {cap.title[lang]}
+                  </h3>
 
-      {/* Subtle Continuous Stack Ribbon */}
-      <div className="marquee-wrap mt-10 overflow-hidden py-1" aria-hidden="true">
-        <div className="marquee flex w-max">
-          <MarqueeTrack items={allItems} />
-          <MarqueeTrack items={allItems} hidden />
+                  <div
+                    aria-hidden={!isOpen}
+                    className={`mt-7 max-w-[44ch] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen
+                        ? 'translate-y-0 opacity-100 delay-100'
+                        : 'pointer-events-none translate-y-3 opacity-0'
+                    }`}
+                  >
+                    <p className="text-[1.0625rem] leading-[1.68] text-ink-soft">
+                      {cap.desc[lang]}
+                    </p>
+
+                    <ul className="mt-7 flex flex-wrap gap-2">
+                      {stackItems.map((name) => {
+                        const entry = techIcons[name]
+                        return (
+                          <li
+                            key={name}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-ink"
+                          >
+                            {entry && (
+                              <entry.Icon size={13} color={entry.color} aria-hidden="true" />
+                            )}
+                            <span>{name}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Subtle Bottom Index Cue on Collapsed Columns */}
+                <div className="mt-6 h-5">
+                  <span
+                    className={`font-mono text-xs text-muted transition-opacity duration-300 ${
+                      isOpen ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'
+                    }`}
+                  >
+                    {lang === 'id' ? 'Lihat detail →' : 'Expand →'}
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Mobile: Clean Tap-to-Expand Vertical Accordion */}
+        <div className="mt-8 divide-y divide-line border-b border-line md:hidden">
+          {capabilities.map((cap, idx) => {
+            const isOpen = activeIdx === idx
+            const stackItems = capabilityStacks[cap.num] || []
+
+            return (
+              <div key={cap.num} className="py-6">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setActiveIdx(idx)}
+                  className="flex w-full cursor-pointer items-baseline justify-between gap-4 text-left"
+                >
+                  <div className="flex items-baseline gap-4">
+                    <span className="font-mono text-xs text-accent-text num">{cap.num}</span>
+                    <h3 className="font-display text-2xl font-normal tracking-[-0.025em] text-ink">
+                      {cap.title[lang]}
+                    </h3>
+                  </div>
+                  <span className="font-mono text-sm text-muted" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="mt-4 pl-8">
+                    <p className="text-base leading-[1.68] text-ink-soft">{cap.desc[lang]}</p>
+                    <ul className="mt-5 flex flex-wrap gap-2">
+                      {stackItems.map((name) => {
+                        const entry = techIcons[name]
+                        return (
+                          <li
+                            key={name}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-ink"
+                          >
+                            {entry && (
+                              <entry.Icon size={13} color={entry.color} aria-hidden="true" />
+                            )}
+                            <span>{name}</span>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       </div>
-    </Section>
+    </section>
   )
 }
