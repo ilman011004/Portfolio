@@ -51,16 +51,13 @@ export default function Hero({ lang, theme = 'light' }) {
       <HeroCanvas active={fxActive} pointerRef={pointerRef} theme={theme} />
 
       <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1360px] flex-col justify-between px-5 pb-10 pt-8 sm:px-8 sm:pb-12 sm:pt-9 lg:px-12">
-        {/* Top Metadata Line (Left-anchored so top-right floating Vandana Menu pill stays completely clear) */}
-        <div className="hero-sub-enter flex flex-col gap-1.5 pr-44 font-mono text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:pr-64">
+        {/* Top Metadata Line (Compact Left Stack so Expanded Vandana Glass Pill Never Overlaps) */}
+        <div className="hero-sub-enter flex flex-col gap-1 font-mono text-xs text-muted">
           <div className="flex items-center gap-2.5">
             <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
             <span>{profile.availability[lang]}</span>
           </div>
-          <span className="hidden text-line-strong sm:inline" aria-hidden="true">
-            ·
-          </span>
-          <div className="flex items-center gap-2.5 num">
+          <div className="flex items-center gap-2.5 pl-[18px] num">
             <span>{profile.location[lang]}</span>
             <span className="text-line-strong" aria-hidden="true">
               /

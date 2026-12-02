@@ -58,19 +58,6 @@ html.dark {
   mix-blend-mode: normal;
 }
 
-.vr-dock {
-  view-transition-name: vr-dock;
-}
-
-::view-transition-old(vr-dock) {
-  display: none;
-}
-
-::view-transition-new(vr-dock),
-::view-transition-group(vr-dock) {
-  animation: none;
-}
-
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 0px;
@@ -489,15 +476,70 @@ html.dark .pill-secondary:hover {
 }
 
 /* ============ Vandana-Inspired Frosted Glass Stretching Menu Dock ============ */
-.vr-dock {
+.vr-top-cluster {
   position: fixed;
   top: clamp(14px, 2vw, 24px);
   right: clamp(16px, 3.2vw, 48px);
   z-index: 60;
   display: flex;
   align-items: center;
-  height: 50px;
-  padding: 0 8px 0 16px;
+  gap: 10px;
+  view-transition-name: vr-dock;
+}
+
+::view-transition-old(vr-dock) {
+  display: none;
+}
+
+::view-transition-new(vr-dock),
+::view-transition-group(vr-dock) {
+  animation: none;
+}
+
+.vr-utils {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  color: #111110;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(243, 242, 238, 0.42));
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 12px 32px -14px rgba(0, 0, 0, 0.24);
+  transition:
+    opacity 280ms var(--ease-vandana),
+    transform 360ms var(--ease-vandana),
+    background 320ms var(--ease-vandana),
+    border-color 320ms var(--ease-vandana),
+    color 320ms var(--ease-vandana);
+}
+
+html.dark .vr-utils,
+.vr-utils[data-surface='dark'] {
+  color: #f3f2ee;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 36px -14px rgba(0, 0, 0, 0.72);
+}
+
+.vr-utils[data-hidden='true'] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(12px) scale(0.95);
+}
+
+.vr-dock {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 14px 0 24px;
   border-radius: 9999px;
   color: #111110;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(243, 242, 238, 0.42));
@@ -509,20 +551,25 @@ html.dark .pill-secondary:hover {
     inset 0 -1px 0 rgba(0, 0, 0, 0.04),
     0 12px 32px -14px rgba(0, 0, 0, 0.24);
   transition:
+    padding 420ms var(--ease-vandana),
     background 320ms var(--ease-vandana),
     border-color 320ms var(--ease-vandana),
     color 320ms var(--ease-vandana),
     box-shadow 320ms var(--ease-vandana);
 }
 
+.vr-dock[data-open='true'] {
+  padding: 0 18px 0 28px;
+}
+
 html.dark .vr-dock,
 .vr-dock[data-surface='dark'] {
   color: #f3f2ee;
-  background: linear-gradient(135deg, rgba(32, 32, 30, 0.72), rgba(16, 16, 15, 0.52));
-  border-color: rgba(243, 242, 238, 0.18);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.05));
+  border-color: rgba(255, 255, 255, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 14px 36px -14px rgba(0, 0, 0, 0.75);
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 14px 36px -14px rgba(0, 0, 0, 0.78);
 }
 
 .vr-dock-links {
@@ -539,7 +586,7 @@ html.dark .vr-dock,
   overflow: hidden;
   display: flex;
   align-items: center;
-  gap: clamp(16px, 1.8vw, 26px);
+  gap: clamp(20px, 2.2vw, 34px);
   white-space: nowrap;
 }
 
@@ -547,10 +594,11 @@ html.dark .vr-dock,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.11em;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
   opacity: 0;
@@ -561,12 +609,8 @@ html.dark .vr-dock,
     color 180ms var(--ease-ui);
 }
 
-.vr-dock-link:first-child {
-  margin-left: 4px;
-}
-
 .vr-dock-link:last-child {
-  margin-right: clamp(14px, 1.6vw, 22px);
+  margin-right: clamp(24px, 2.4vw, 36px);
 }
 
 .vr-dock[data-open='true'] .vr-dock-link {
@@ -578,20 +622,21 @@ html.dark .vr-dock,
 .vr-dock-btn {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  min-height: 40px;
-  padding: 0 10px 0 8px;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0 4px 0 0;
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .vr-dock-ic {
   position: relative;
-  width: 22px;
-  height: 11px;
+  width: 26px;
+  height: 12px;
 }
 
 .vr-dock-ic i {
@@ -611,23 +656,23 @@ html.dark .vr-dock,
 }
 
 .vr-dock-ic i:last-child {
-  top: 8.5px;
+  top: 9.5px;
 }
 
 .vr-dock[data-open='true'] .vr-dock-ic i:first-child {
-  top: 4.75px;
-  transform: rotate(24deg);
+  top: 5.25px;
+  transform: rotate(22deg);
 }
 
 .vr-dock[data-open='true'] .vr-dock-ic i:last-child {
-  top: 4.75px;
-  transform: rotate(-24deg);
+  top: 5.25px;
+  transform: rotate(-22deg);
 }
 
 .vr-dock-say {
   display: grid;
   overflow: hidden;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .vr-dock-say > span {
@@ -636,11 +681,20 @@ html.dark .vr-dock,
 }
 
 .vr-dock-say .vr-close {
-  transform: translateY(115%);
+  transform: translateY(125%);
+  padding: 2px 7px;
+  background: #111110;
+  color: #f3f2ee;
+}
+
+html.dark .vr-dock-say .vr-close,
+.vr-dock[data-surface='dark'] .vr-dock-say .vr-close {
+  background: #e9e9e6;
+  color: #111110;
 }
 
 .vr-dock[data-open='true'] .vr-dock-say .vr-menu {
-  transform: translateY(-115%);
+  transform: translateY(-125%);
 }
 
 .vr-dock[data-open='true'] .vr-dock-say .vr-close {
@@ -675,9 +729,12 @@ html.dark .vr-dock,
 }
 
 @media (max-width: 959px) {
+  .vr-utils,
   .vr-dock {
     height: 46px;
-    padding: 0 6px 0 12px;
+  }
+  .vr-dock {
+    padding: 0 12px 0 18px;
   }
   .vr-dock-links {
     display: none;
@@ -685,6 +742,7 @@ html.dark .vr-dock,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .vr-utils,
   .vr-dock,
   .vr-dock-links,
   .vr-dock-link,

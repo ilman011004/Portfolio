@@ -14,7 +14,7 @@ export default function Header({ lang, setLang, theme, onToggleTheme }) {
   const t = uiText[lang]
   const isDarkTheme = theme === 'dark'
 
-  // Track active section and whether the floating dock sits over a dark section
+  // Track active section and whether the floating controls sit over a dark section
   useEffect(() => {
     let raf = 0
 
@@ -115,62 +115,35 @@ export default function Header({ lang, setLang, theme, onToggleTheme }) {
         {t.skipToContent}
       </a>
 
-      {/* Vandana-Inspired Floating Frosted-Glass Stretching Menu Dock */}
-      <nav
-        ref={dockRef}
-        aria-label={lang === 'id' ? 'Navigasi utama' : 'Primary navigation'}
-        data-open={isAnyOpen ? 'true' : 'false'}
-        data-surface={dockSurfaceDark ? 'dark' : 'light'}
+      {/* Top-Right Floating Cluster: Separate Compact Utilities + Pure Vandana Stretching Menu Pill */}
+      <div
+        className="vr-top-cluster"
         data-cursor-theme={dockSurfaceDark ? 'dark' : undefined}
-        className="vr-dock"
       >
-        {/* Expanding Horizontal Links Drawer (Desktop >= 960px) */}
-        <div className="vr-dock-links" aria-hidden={!dockOpen}>
-          <div>
-            {t.nav.map((item, idx) => {
-              const isActive = activeId === item.href
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  tabIndex={dockOpen ? 0 : -1}
-                  style={{ '--i': idx }}
-                  aria-current={isActive ? 'location' : undefined}
-                  onClick={() => setDockOpen(false)}
-                  className={`vr-dock-link ${isActive ? 'text-accent' : ''}`}
-                >
-                  {isActive && (
-                    <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                  )}
-                  <span className="vr-roll">
-                    <span>{item.label}</span>
-                    <span aria-hidden="true">{item.label}</span>
-                  </span>
-                </a>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Always-Reachable Controls: Language + Light/Dark Theme Spill + Menu Trigger */}
-        <div className="flex items-center gap-1">
-          {/* Compact Language Switch */}
+        {/* Compact ID/EN + Dark/Light Mode Glass Pill (Fades away while desktop Menu stretches open) */}
+        <div
+          data-surface={dockSurfaceDark ? 'dark' : 'light'}
+          data-hidden={dockOpen ? 'true' : 'false'}
+          aria-hidden={dockOpen}
+          className="vr-utils"
+        >
           <button
             type="button"
+            tabIndex={dockOpen ? -1 : 0}
             onClick={() => setLang(lang === 'id' ? 'en' : 'id')}
             aria-label={
               lang === 'id' ? 'Ganti bahasa ke English' : 'Switch language to Indonesian'
             }
             title={lang === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
-            className="inline-flex min-h-[34px] min-w-[34px] cursor-pointer items-center justify-center rounded-full px-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] opacity-80 transition-opacity hover:opacity-100"
+            className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-full px-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] opacity-80 transition-opacity hover:opacity-100"
           >
             {lang === 'id' ? 'ID' : 'EN'}
           </button>
 
-          {/* Dark / Light Mode Toggle (Triggers Circular View-Transition Spill) */}
           <button
             type="button"
             role="switch"
+            tabIndex={dockOpen ? -1 : 0}
             aria-checked={isDarkTheme}
             onClick={(e) => onToggleTheme(e.currentTarget)}
             aria-label={
@@ -191,7 +164,7 @@ export default function Header({ lang, setLang, theme, onToggleTheme }) {
                   ? 'Mode gelap'
                   : 'Dark mode'
             }
-            className={`inline-flex size-[34px] cursor-pointer items-center justify-center rounded-full border transition-all duration-300 ${
+            className={`inline-flex size-[36px] cursor-pointer items-center justify-center rounded-full border transition-all duration-300 ${
               dockSurfaceDark
                 ? 'border-white/15 bg-white/[0.07] hover:border-accent hover:text-accent'
                 : 'border-ink/15 bg-black/[0.04] hover:border-accent hover:text-accent'
@@ -203,10 +176,42 @@ export default function Header({ lang, setLang, theme, onToggleTheme }) {
               <LuMoon size={15} aria-hidden="true" />
             )}
           </button>
+        </div>
 
-          <span className="mx-1 h-4 w-[1px] bg-current opacity-15" aria-hidden="true" />
+        {/* Pure Vandana-Style Stretching Frosted-Glass Menu Pill (Matches Reference Photo 2) */}
+        <nav
+          ref={dockRef}
+          aria-label={lang === 'id' ? 'Navigasi utama' : 'Primary navigation'}
+          data-open={isAnyOpen ? 'true' : 'false'}
+          data-surface={dockSurfaceDark ? 'dark' : 'light'}
+          className="vr-dock"
+        >
+          {/* Expanding Horizontal Links Drawer (Desktop >= 960px) */}
+          <div className="vr-dock-links" aria-hidden={!dockOpen}>
+            <div>
+              {t.nav.map((item, idx) => {
+                const isActive = activeId === item.href
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    tabIndex={dockOpen ? 0 : -1}
+                    style={{ '--i': idx }}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={() => setDockOpen(false)}
+                    className={`vr-dock-link ${isActive ? 'text-accent' : ''}`}
+                  >
+                    <span className="vr-roll">
+                      <span>{item.label}</span>
+                      <span aria-hidden="true">{item.label}</span>
+                    </span>
+                  </a>
+                )
+              })}
+            </div>
+          </div>
 
-          {/* Vandana Rolling Menu / Close Trigger */}
+          {/* Pure Menu / Close Trigger with Inverted Close Highlight & Wide Cross */}
           <button
             type="button"
             onClick={handleMenuToggle}
@@ -234,8 +239,8 @@ export default function Header({ lang, setLang, theme, onToggleTheme }) {
               <i />
             </span>
           </button>
-        </div>
-      </nav>
+        </nav>
+      </div>
 
       {/* Mobile Full-Screen Editorial Overlay Sheet (< 960px) */}
       {mobileMenuOpen && (

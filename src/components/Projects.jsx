@@ -126,7 +126,11 @@ function ProjectModal({ project, lang, onClose }) {
         </div>
 
         <div className="overflow-y-auto px-6 py-6 sm:px-8">
-          <div className="overflow-hidden rounded-[6px] border border-line bg-surface">
+          <div
+            className={`overflow-hidden rounded-[6px] border border-line ${
+              project.image && !imgFailed ? 'bg-[#eceae3]' : 'bg-surface'
+            }`}
+          >
             {project.image && !imgFailed ? (
               <img
                 src={project.image}
@@ -414,7 +418,11 @@ export default function Projects({ lang }) {
                   </div>
 
                   {/* Mobile / Tablet Inline Visual Preview */}
-                  <div className="mt-2 block aspect-[4/3.2] w-full overflow-hidden rounded-[6px] border border-line bg-surface lg:hidden">
+                  <div
+                    className={`mt-2 block aspect-[4/3.2] w-full overflow-hidden rounded-[6px] border border-line lg:hidden ${
+                      project.image ? 'bg-[#eceae3]' : 'bg-surface'
+                    }`}
+                  >
                     {project.image ? (
                       <img
                         src={project.image}
@@ -437,13 +445,17 @@ export default function Projects({ lang }) {
       <div
         ref={previewRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed left-0 top-0 z-40 hidden w-[370px] overflow-hidden rounded-[8px] border border-line bg-paper shadow-[0_28px_70px_-24px_rgba(14,14,13,0.38)] transition-opacity duration-200 lg:block ${
+        className={`pointer-events-none fixed left-0 top-0 z-40 hidden w-[370px] overflow-hidden rounded-[8px] border border-line bg-paper shadow-[0_28px_70px_-24px_rgba(14,14,13,0.48)] transition-opacity duration-200 lg:block ${
           hoveredProject ? 'opacity-100' : 'opacity-0'
         }`}
       >
         {hoveredProject && (
           <div>
-            <div className="aspect-[4/3.1] w-full overflow-hidden bg-surface">
+            <div
+              className={`aspect-[4/3.1] w-full overflow-hidden ${
+                hoveredProject.image ? 'bg-[#eceae3]' : 'bg-surface'
+              }`}
+            >
               {hoveredProject.image ? (
                 <img
                   src={hoveredProject.image}
